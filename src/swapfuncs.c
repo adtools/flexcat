@@ -53,8 +53,12 @@ int SwapChoose(void)
   unsigned short w;
   uint32 d;
 
-  strncpy((char *)&w, "\1\2", 2);
-  strncpy((char *)&d, "\1\2\3\4", 4);
+  ((char *)&w)[0]=1;
+  ((char *)&w)[1]=2;
+  ((char *)&d)[0]=1;
+  ((char *)&d)[1]=2;
+  ((char *)&d)[2]=3;
+  ((char *)&d)[3]=4;
 
   if(w == 0x0201)
     SwapWord = SwapWord21;
