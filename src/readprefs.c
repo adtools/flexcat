@@ -21,6 +21,7 @@
  */
 
 #include "flexcat.h"
+#include "readprefs.h"
 #include "globals.h"
 
 int   WarnCTGaps = FALSE;                           /* Warn for missing symbols in CT file. */
@@ -100,9 +101,9 @@ char ReadPrefs(void)
 
   if((prefs = malloc(2048)) != NULL)
   {
-    if(GetVar(FLEXCAT_PREFS, prefs, 80, 0) != -1)
+    // leave room for the newline
+    if(GetVar(FLEXCAT_PREFS, prefs, 2047, 0) != -1)
     {
-      prefs = realloc(prefs, strlen(prefs) + 1);
       strcat(prefs, "\n");
 
       if((rda = AllocDosObject(DOS_RDARGS, TAG_DONE)) != NULL)
@@ -138,10 +139,10 @@ char ReadPrefs(void)
             snprintf(Old_Msg_New, sizeof(Old_Msg_New), "; %s", (char *)Results[OLDMSGNEW]);
 
           if(Results[VERSION])
-            CatVersion = Results[VERSION];
+            CatVersion = *(LONG *)Results[VERSION]; // ReadArgs() returns a pointer for /N
 
           if(Results[REVISION])
-            CatRevision = Results[REVISION];
+            CatRevision = *(LONG *)Results[REVISION];
 
           FreeArgs(rdargs);
 
@@ -161,8 +162,8 @@ char ReadPrefs(void)
         fputs("Error processing prefs.\n" \
               "Can't AllocDosObject()\n", stderr);
       }
-      free(prefs);
     }
+    free(prefs);
   }
 #endif
 

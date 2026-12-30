@@ -26,6 +26,21 @@
 #include "globals.h"
 #include "utils.h"
 
+/// ShowMessage
+
+/* Prints the header and the message. The line number is ignored by headers
+   without a placeholder for it. ScanFile is not set yet if something goes
+   wrong before the first file is read. */
+
+static void ShowMessage(const char *header, const char *msg, va_list args)
+{
+  fprintf(stderr, header, ScanFile != NULL ? ScanFile : "FlexCat", ScanLine);
+  putc(' ', stderr);
+  vfprintf(stderr, msg, args);
+  putc('\n', stderr);
+}
+
+///
 /// ShowError
 
 /* This shows an error message and quits. */
@@ -33,14 +48,10 @@
 void ShowError(const char *msg, ...)
 {
   va_list args;
-  char header[256];
-  char message[256];
 
-  snprintf(header, sizeof(header), MSG_ERR_ERROR, ScanFile, ScanLine);
   va_start(args, msg);
-  vsnprintf(message, sizeof(message), msg, args);
+  ShowMessage(MSG_ERR_ERROR, msg, args);
   va_end(args);
-  fprintf(stderr, "%s %s\n", header, message);
 
 #ifdef AMIGA
   NumberOfWarnings++;
@@ -57,14 +68,10 @@ void ShowError(const char *msg, ...)
 void ShowErrorQuick(const char *msg, ...)
 {
   va_list args;
-  char header[256];
-  char message[256];
 
-  snprintf(header, sizeof(header), MSG_ERR_ERROR_QUICK, ScanFile);
   va_start(args, msg);
-  vsnprintf(message, sizeof(message), msg, args);
+  ShowMessage(MSG_ERR_ERROR_QUICK, msg, args);
   va_end(args);
-  fprintf(stderr, "%s %s\n", header, message);
 
 #ifdef AMIGA
   NumberOfWarnings++;
@@ -93,14 +100,10 @@ void ShowWarn(const char *msg, ...)
   if(!Quiet)
   {
     va_list args;
-    char header[256];
-    char message[256];
 
-    snprintf(header, sizeof(header), MSG_ERR_WARNING, ScanFile, ScanLine);
     va_start(args, msg);
-    vsnprintf(message, sizeof(message), msg, args);
+    ShowMessage(MSG_ERR_WARNING, msg, args);
     va_end(args);
-    fprintf(stderr, "%s %s\n", header, message);
   }
 
   NumberOfWarnings++;
@@ -117,14 +120,10 @@ void ShowWarnQuick(const char *msg, ...)
   if(!Quiet)
   {
     va_list args;
-    char header[256];
-    char message[256];
 
-    snprintf(header, sizeof(header), MSG_ERR_WARNING_QUICK, ScanFile);
     va_start(args, msg);
-    vsnprintf(message, sizeof(message), msg, args);
+    ShowMessage(MSG_ERR_WARNING_QUICK, msg, args);
     va_end(args);
-    fprintf(stderr, "%s %s\n", header, message);
   }
 
   NumberOfWarnings++;

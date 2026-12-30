@@ -61,7 +61,7 @@ int isParam(char *input_string)
     return TRUE;
   if(Stricmp(input_string, "revision") == 0)
     return TRUE;
-  if(Strnicmp(input_string, "revision=", 8) == 0)
+  if(Strnicmp(input_string, "revision=", 9) == 0)
     return TRUE;
   if(Stricmp(input_string, "nooptim") == 0)
     return TRUE;
@@ -88,6 +88,8 @@ int isParam(char *input_string)
   if(Stricmp(input_string, "copymsgnew") == 0)
     return TRUE;
   if(Stricmp(input_string, "oldmsgnew") == 0)
+    return TRUE;
+  if(Strnicmp(input_string, "oldmsgnew=", 10) == 0)
     return TRUE;
   if(Stricmp(input_string, "?") == 0)
     return TRUE;
@@ -201,7 +203,7 @@ int main(int argc, char *argv[])
     }
     else if(Strnicmp(argv[i], "codeset=", 8) == 0)
     {
-      strcpy(DestCodeset, argv[i] + 8);
+      snprintf(DestCodeset, sizeof(DestCodeset), "%s", argv[i] + 8);
     }
     else if(Stricmp(argv[i], "codeset") == 0)
     {
@@ -211,7 +213,7 @@ int main(int argc, char *argv[])
       {
         if(isParam(argv[i + 1]) != TRUE)
         {
-          strcpy(DestCodeset, argv[i + 1]);
+          snprintf(DestCodeset, sizeof(DestCodeset), "%s", argv[i + 1]);
           i++;
         }
         else
@@ -323,8 +325,15 @@ int main(int argc, char *argv[])
     {
       CopyNEWs = TRUE;
     }
+    else if(Strnicmp(argv[i], "oldmsgnew=", 10) == 0)
+    {
+      snprintf(Old_Msg_New, sizeof(Old_Msg_New), "; %s", argv[i] + 10);
+    }
     else if(Stricmp(argv[i], "oldmsgnew") == 0)
     {
+      if(i == argc - 1)
+        ShowErrorQuick(MSG_ERR_MISSINGARGUMENT, argv[i]);
+
       snprintf(Old_Msg_New, sizeof(Old_Msg_New), "; %s", argv[++i]);
     }
     else if(Stricmp(argv[i], "noautodate") == 0 || Stricmp(argv[i], "nospaces") == 0)
@@ -349,12 +358,12 @@ int main(int argc, char *argv[])
       if(strstr(cdfile, ".pot") != NULL)
       {
         if(!ScanPOFile(cdfile, FALSE))
-          MyExit(10);
+          ShowErrorQuick(MSG_ERR_SCANFAILED, cdfile);
       }
       else
       {
         if(!ScanCDFile(cdfile))
-          MyExit(10);
+          ShowErrorQuick(MSG_ERR_SCANFAILED, cdfile);
       }
     }
     else if(strchr(argv[i], '=') != NULL)
@@ -370,7 +379,9 @@ int main(int argc, char *argv[])
         else
           lslash++;
 
-        if(ldot == NULL)
+        // a dot in front of the last slash or at the start of the name is no
+        // extension
+        if(ldot == NULL || ldot <= lslash)
           ldot = cdfile + strlen(cdfile);
 
         if(ldot - lslash > 0)
@@ -444,13 +455,13 @@ int main(int argc, char *argv[])
   if(ctfile != NULL)
   {
     if(!ScanCTFile(ctfile))
-      MyExit(10);
+      ShowErrorQuick(MSG_ERR_SCANFAILED, ctfile);
   }
 
   if(pofile != NULL)
   {
     if(!ScanPOFile(pofile, makecatalog))
-      MyExit(10);
+      ShowErrorQuick(MSG_ERR_SCANFAILED, pofile);
   }
 
   if(makecatalog == TRUE)

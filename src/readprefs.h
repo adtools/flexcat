@@ -27,7 +27,7 @@
 char            ReadPrefs ( void );
 
 /* Variables */
-extern char    *prefs_sddir;
+extern char     prefs_sddir[MAXPATHLEN];
 extern int      WarnCTGaps;
 extern int      NoOptim;
 extern int      Fill;

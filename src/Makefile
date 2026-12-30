@@ -75,6 +75,9 @@ ifndef (OS)
   ifeq ($(HOST), Windows)
     OS = mingw32
   else
+  ifeq ($(HOST), Darwin)
+    OS = darwin
+  else
   ifeq ($(HOST), AROS)
     # now we find out which CPU system aros will be used
     ifeq ($(shell uname -m), powerpc)
@@ -97,6 +100,7 @@ ifndef (OS)
     endif
   else
     OS = os4
+  endif
   endif
   endif
   endif
@@ -177,10 +181,12 @@ GCCVER    = 4
 WARN     = -W -Wall -Wwrite-strings -Wpointer-arith -Wsign-compare #-Wunreachable-code
 OPTFLAGS = -O3 -fomit-frame-pointer -fno-strict-aliasing
 DEBUG    = -DDEBUG -fno-omit-frame-pointer #-O0
-DEBUGSYM = -g -gstabs
+DEBUGSYM = -g
 CFLAGS   = -I. -I./include $(CPU) $(WARN) $(OPTFLAGS) $(DEBUG) $(DEBUGSYM)
 LDFLAGS  = $(CPU) $(DEBUGSYM)
 LDLIBS   = -L$(LIB)
+MAPFLAGS = -Wl,--cref,-M,-Map=$@.map
+STRIPFLAGS = --preserve-dates -R.comment -R.sdata2 -S
 
 # different options per target OS
 ifeq ($(OS), os4)
@@ -403,6 +409,26 @@ ifeq ($(OS), unix)
 
   SYSDEPOBJS = locale_other.o
 
+else
+ifeq ($(OS), darwin)
+
+  ##############################
+  # macOS (darwin)
+
+  # Compiler/link/strip commands
+  CC      = clang
+
+  # Compiler/Linker flags, Apple's tools don't know the GNU options
+  OPTFLAGS = -O3 -fomit-frame-pointer
+  CFLAGS += -D_GNU_SOURCE
+  LDFLAGS =
+  LDLIBS  = -liconv
+  MAPFLAGS = -Wl,-map,$@.map
+  STRIPFLAGS = -x
+
+  SYSDEPOBJS = locale_other.o
+
+endif
 endif
 endif
 endif
@@ -489,6 +515,9 @@ $(DEPDIR):
 	@echo "  MK $@"
 	@$(MKDIR) $(DEPDIR)
 
+# the objects need their directories and the generated sources first
+$(addprefix $(OBJDIR)/,$(OBJS)): | $(OBJDIR) $(DEPDIR) $(CATFILES)
+
 # for compiling single .c files
 $(OBJDIR)/%.o: %.c
 	@echo "  CC $<"
@@ -500,11 +529,11 @@ else
 endif
 	@$(CC) $(CFLAGS) -c $< -o $@
 
-$(TARGET): $(CATFILES) $(addprefix $(OBJDIR)/,$(OBJS))
+$(TARGET): $(CATFILES) $(addprefix $(OBJDIR)/,$(OBJS)) | $(BINDIR)
 	@echo "  LD $@.debug"
-	@$(CC) $(LDFLAGS) -o $@.debug $(addprefix $(OBJDIR)/,$(OBJS)) $(LDLIBS) -Wl,--cref,-M,-Map=$@.map
+	@$(CC) $(LDFLAGS) -o $@.debug $(addprefix $(OBJDIR)/,$(OBJS)) $(LDLIBS) $(MAPFLAGS)
 	@echo "  LD $@"
-	@$(STRIP) --preserve-dates -R.comment -R.sdata2 -S -o $@ $@.debug
+	@$(STRIP) $(STRIPFLAGS) -o $@ $@.debug
 	@$(CHMOD) $@
 
 locale.c: locale/FlexCat.pot sd/NoAutoC_c.sd

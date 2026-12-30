@@ -27,6 +27,7 @@
 #include "scanct.h"
 #include "createcat.h"
 #include "globals.h"
+#include "utils.h"
 
 /// CreateCTFile
 // This creates a new catalog translation file.
@@ -38,6 +39,9 @@ void CreateCTFile(char *NewCTFile)
   struct CatalogChunk *cc;
   char*line;
   char*ctlanguage = NULL;
+#ifdef AMIGA
+  char lang[80]; // still used after the block below
+#endif
 
   if(CatVersionString == NULL && CatRcsId == NULL)
   {
@@ -47,9 +51,8 @@ void CreateCTFile(char *NewCTFile)
   if(CatLanguage == NULL)
   {
 #ifdef AMIGA
-    char lang[80];
-
-    if(GetVar("language", lang, sizeof(lang), 0) != 0)
+    // GetVar() returns -1 if the variable doesn't exist
+    if(GetVar("language", lang, sizeof(lang), 0) > 0)
     {
       ctlanguage = lang;
     }
@@ -90,7 +93,7 @@ void CreateCTFile(char *NewCTFile)
   }
   if((fp = fopen(NewCTFile, "w")) == NULL)
   {
-    ShowError(MSG_ERR_NONEWCTFILE);
+    ShowError(MSG_ERR_NONEWCTFILE, NewCTFile);
   }
 
   if(!NoBufferedIO)
@@ -159,7 +162,7 @@ void CreateCTFile(char *NewCTFile)
   }
 
   fprintf(fp, "## language %s\n" \
-              "## codeset %d\n" \
+              "## codeset %lu\n" \
               ";\n", ctlanguage != NULL ? ctlanguage : "X", CodeSet);
   for(cc = FirstChunk; cc != NULL; cc = cc->Next)
   {
@@ -214,7 +217,7 @@ void CreateCTFile(char *NewCTFile)
         break;
     }
   }
-  fclose(fp);
+  CloseOutput(fp, NewCTFile);
 #ifdef AMIGA
   SetProtection(NewCTFile, FILE_MASK);
 #endif

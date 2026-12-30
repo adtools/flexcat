@@ -98,5 +98,13 @@ void CloseFlexCatCatalog( void );
 #define MSG_ERR_ICONV_FAILED FlexCat_Strings[68]
 #define MSG_ERR_ICONV_OPEN_FAILED FlexCat_Strings[69]
 #define MSG_ERR_NO_CAT_VERSION FlexCat_Strings[70]
+#define MSG_ERR_NOLIBRARY FlexCat_Strings[71]
+#define MSG_ERR_SCANFAILED FlexCat_Strings[72]
+#define MSG_ERR_READ FlexCat_Strings[73]
+#define MSG_ERR_WRITE FlexCat_Strings[74]
+#define MSG_ERR_INCOMPLETECONTROL FlexCat_Strings[75]
+#define MSG_ERR_WIDTHTOOLARGE FlexCat_Strings[76]
+#define MSG_ERR_BADCTCHUNK FlexCat_Strings[77]
+#define MSG_ERR_MISSINGARGUMENT FlexCat_Strings[78]
 
 #endif

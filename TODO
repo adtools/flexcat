@@ -108,3 +108,21 @@ mine %: a - string id in byte form
    DMX says: Replacing gmtime() with localtime() fixed it, hopefully :)
 
 --> To be verified.
+
+
+10. Known problems which were left alone in 2026, because fixing them changes
+    the output for existing files:
+
+    * %% in a source description doesn't produce a percent sign as documented,
+      it is dropped. %%% works. The same goes for any other unknown control
+      sequence, HSPascalUnit.sd relies on that (%[#).
+
+    * "$Revision: 12 $" in a .po file is read as revision 2, the first digit
+      is skipped.
+
+    * %b contains the volume name if the catalog description is given as
+      "Volume:file.cd" without any directory.
+
+    * IDs above $7fffffff all become $7fffffff on 32 bit systems, see 4.
+
+--> To be decided for a release which may break compatibility.

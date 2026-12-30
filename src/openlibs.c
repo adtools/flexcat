@@ -53,6 +53,9 @@ struct CodesetsIFace *ICodesets = NULL;
 
 BOOL OpenLibs(void)
 {
+  const char *name = CODESETSNAME;
+  int version = CODESETSVER;
+
   #if defined(__amigaos3__) || defined(__MORPHOS__) || defined(__AROS__)
   if(
      #if defined(__AROS__) || defined(__amigaos3__)
@@ -74,6 +77,26 @@ BOOL OpenLibs(void)
       return TRUE;
     }
   }
+  #if defined(__amigaos3__) || defined(__MORPHOS__) || defined(__AROS__)
+  else
+  {
+    version = 37;
+    if(UtilityBase == NULL)
+      name = "utility.library";
+    else if(IntuitionBase == NULL)
+      name = "intuition.library";
+    else
+      name = "locale.library";
+  }
+  #endif
+
+  // the translation is available if just codesets.library is missing
+  OpenFlexCatCatalog();
+  fprintf(stderr, "FlexCat - ");
+  fprintf(stderr, MSG_ERR_NOLIBRARY, name, version);
+  putc('\n', stderr);
+  CloseFlexCatCatalog();
+  CloseLibs();
 
   return FALSE;
 }

@@ -81,6 +81,8 @@
   #define CPU "x86"
 #elif defined(__x86_64__)
   #define CPU "x86_64"
+#elif defined(__aarch64__)
+  #define CPU "arm64"
 #else
   #warning "Unsupported CPU model - check CPU define"
   #define CPU "???"

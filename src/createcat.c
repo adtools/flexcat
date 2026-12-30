@@ -72,7 +72,11 @@ int CatPuts(FILE *fp, char *str, int padbytes, int countnul, int lenbytes)
 
   fwrite(&swapped_long, sizeof(virtuallen), 1, fp);
   if(lenbytes > 0)
-    fwrite(((char *)&reallen) + sizeof(reallen) - lenbytes, lenbytes, 1, fp);
+  {
+    // the length must be big endian on every host
+    swapped_long = SwapLong(reallen);
+    fwrite(((char *)&swapped_long) + sizeof(swapped_long) - lenbytes, lenbytes, 1, fp);
+  }
 
   while(*str != '\0')
   {
@@ -345,7 +349,7 @@ void CreateCat(char *CatFile)
     fwrite(&tmp_Len, sizeof(CatLen), 1, fp);
   }
 
-  fclose(fp);
+  CloseOutput(fp, CatFile);
 #ifdef AMIGA
   SetProtection(CatFile, FILE_MASK);
 #endif

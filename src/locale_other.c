@@ -43,7 +43,7 @@ void OpenFlexCatCatalog( void )
 void CloseFlexCatCatalog( void )
 {}
 
-const char * FlexCat_Strings[71] = {
+const char * FlexCat_Strings[79] = {
     "Usage:",
     "  CDFILE         Catalog description file to scan\n  CTFILE         Catalog translation file to scan\n  POFILE         Catalog translation in PO-style format\n  CATALOG        Catalog file to create\n  NEWCTFILE      Catalog translation file to create\n  SOURCES        Sources to create; must be something like SFILE=SDFILE,\n                 where SFILE is a source file and SDFILE is a source\n                 description file\n  WARNCTGAPS     Warn about identifiers missing in translation\n  NOOPTIM        Do not skip unchanged strings in translation/description\n  FILL           Fill missing identifiers with original text\n  FLUSH          Flush memory after the catalog is created\n  NOBEEP         No DisplayBeep() on errors and warnings\n  QUIET          No warnings\n  NOLANGTOLOWER  Prevent #language name from being lowercased\n  NOBUFFEREDIO   Disable I/O buffers\n  MODIFIED       Create catalog only if description/translation have changed\n  COPYMSGNEW     Copy ***NEW*** markers over from old translation\n  OLDMSGNEW      Custom marker in old translation\n  CODESET        Codeset to force in output file (e.g. 'UTF-8')\n  VERSION        Force a certain version to be used during catalog generation\n  REVISION       Force a certain revision to be used during catalog generation\n  NOAUTODATE     no operation - kept for compatibility\n  NOSPACES       no operation - kept for compatibility",
     "File '%s' is up to date",
@@ -114,5 +114,13 @@ const char * FlexCat_Strings[71] = {
     "ERROR in CodesetsConvertStr(): %d invalid characters found",
     "ERROR in iconv(): %s",
     "ERROR in iconv_open(): %s",
-    "no catalog version information found, using version 0"
+    "no catalog version information found, using version 0",
+    "cannot open %s version %d or higher",
+    "giving up because of the problems in '%s'",
+    "error while reading '%s'",
+    "error while writing '%s'",
+    "unexpected end of line in a control sequence",
+    "field width %d is too large, the maximum is %d",
+    "chunk ID must be four characters long",
+    "missing argument for '%s'"
 };

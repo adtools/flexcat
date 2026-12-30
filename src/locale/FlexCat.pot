@@ -340,3 +340,38 @@ msgstr "ERROR in iconv_open(): %s"
 msgctxt "MSG_ERR_NO_CAT_VERSION (184//)"
 msgid "no catalog version information found, using version 0"
 msgstr "no catalog version information found, using version 0"
+
+#
+# mritter0's added strings
+#
+msgctxt "MSG_ERR_NOLIBRARY (185//)"
+msgid "cannot open %s version %d or higher"
+msgstr "cannot open %s version %d or higher"
+
+msgctxt "MSG_ERR_SCANFAILED (186//)"
+msgid "giving up because of the problems in '%s'"
+msgstr "giving up because of the problems in '%s'"
+
+msgctxt "MSG_ERR_READ (187//)"
+msgid "error while reading '%s'"
+msgstr "error while reading '%s'"
+
+msgctxt "MSG_ERR_WRITE (188//)"
+msgid "error while writing '%s'"
+msgstr "error while writing '%s'"
+
+msgctxt "MSG_ERR_INCOMPLETECONTROL (189//)"
+msgid "unexpected end of line in a control sequence"
+msgstr "unexpected end of line in a control sequence"
+
+msgctxt "MSG_ERR_WIDTHTOOLARGE (190//)"
+msgid "field width %d is too large, the maximum is %d"
+msgstr "field width %d is too large, the maximum is %d"
+
+msgctxt "MSG_ERR_BADCTCHUNK (191//)"
+msgid "chunk ID must be four characters long"
+msgstr "chunk ID must be four characters long"
+
+msgctxt "MSG_ERR_MISSINGARGUMENT (192//)"
+msgid "missing argument for '%s'"
+msgstr "missing argument for '%s'"

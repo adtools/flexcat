@@ -106,7 +106,7 @@ int ScanCTFile(char *ctfile)
 
                 if(Strnicmp(line, "version", 7) == 0)
                 {
-                    if(CatVersionString || CatRcsId || CatName)
+                    if(CatVersionString || CatRcsId)
                     {
                         ShowError(MSG_ERR_DOUBLECTVERSION);
                     }
@@ -141,7 +141,7 @@ int ScanCTFile(char *ctfile)
                     }
 
                     for(ptr = line; *ptr; ptr++)
-                        if(!isdigit((int)*ptr))
+                        if(!isdigit((unsigned char)*ptr))
                         /* Non-digit char detected */
                         {
                             ShowError(MSG_ERR_BADCTCODESET);
@@ -181,6 +181,10 @@ int ScanCTFile(char *ctfile)
 
                     line += 5;
                     OverSpace(&line);
+                    if(strlen(line) < sizeof(ULONG))
+                    {
+                        ShowError(MSG_ERR_BADCTCHUNK);
+                    }
                     ID = line;
                     line += sizeof(ULONG);
                     OverSpace(&line);
@@ -197,9 +201,11 @@ int ScanCTFile(char *ctfile)
                     OverSpace(&line);
                     CatRcsId = AllocString(line);
                 }
-                else if(Strnicmp(line, "name", 5) == 0)
+                // the name is needed together with "rcsid" only, next to "version"
+                // it always was an unknown command
+                else if(Strnicmp(line, "name", 4) == 0 && !CatVersionString)
                 {
-                    if(CatVersionString || CatName)
+                    if(CatName)
                     {
                         ShowError(MSG_ERR_DOUBLECTVERSION);
                     }
@@ -410,9 +416,8 @@ int ScanCTFile(char *ctfile)
                 }
                 else
                 {
+                    // "cs" still is the previous string here, keep its translation
                     ShowWarn(MSG_ERR_MISSINGSTRING);
-                    if(cs)
-                        cs->CT_Str = (char *)"";
                 }
                 free(newidstr);
         }

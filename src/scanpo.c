@@ -39,7 +39,7 @@ extern char *CatVersionString;
 extern char *CatLanguage;
 extern char *CatRcsId;
 extern char *CatName;
-extern int   CodeSet;
+extern unsigned long int CodeSet;
 extern int   CT_Scanned;
 
 #define IS_NUMBER_OR_LETTER(c) (((c) >= '0' && (c) <= '9') || \
@@ -111,7 +111,7 @@ int ScanPOFile(char *pofile, int verwarning)
         if(CatVersionDate[0] != '\0' && CatProjectName[0] != '\0' &&
            CatVersionString == NULL)
         {
-          char buf[255];
+          char buf[640];
 
           // warn about missing revision information
           if(CatRevision == -1)
@@ -142,13 +142,13 @@ int ScanPOFile(char *pofile, int verwarning)
 
           if(CatVersion == -1 && Strnicmp(line, "version", 7) == 0)
           {
-            line += 8;
+            SkipCommand(&line, 7);
             OverSpace(&line);
             CatVersion = strtol(line, &line, 0);
           }
           else if(CatRevision == -1 && Strnicmp(line, "revision", 8) == 0)
           {
-            line += 9;
+            SkipCommand(&line, 8);
             OverSpace(&line);
             CatRevision = strtol(line, &line, 0);
           }
@@ -157,7 +157,7 @@ int ScanPOFile(char *pofile, int verwarning)
           {
             char *p;
 
-            line += 6;
+            SkipCommand(&line, 5);
             p = line;
 
             // search second space
@@ -171,7 +171,7 @@ int ScanPOFile(char *pofile, int verwarning)
           else if(CatRevision == -1 &&
                   Strnicmp(line, "$Revision: ", 11) == 0)
           {
-            line += 12;
+            SkipCommand(&line, 11);
             CatRevision = strtol(line, &line, 0);
           }
         }
@@ -377,7 +377,7 @@ int ScanPOFile(char *pofile, int verwarning)
             if(p != NULL)
               *p = '\0';
 
-            strcpy(CatProjectName, line);
+            snprintf(CatProjectName, sizeof(CatProjectName), "%s", line);
           }
           else if(Strnicmp(line, "\"Project-Id-Version: ", 21) == 0 && CatProjectName[0] == '\0')
           {
@@ -389,7 +389,7 @@ int ScanPOFile(char *pofile, int verwarning)
             if(p != NULL)
               *p = '\0';
 
-            strcpy(CatProjectName, line);
+            snprintf(CatProjectName, sizeof(CatProjectName), "%s", line);
           }
         }
         break;
@@ -598,12 +598,14 @@ int ScanPOFile(char *pofile, int verwarning)
           if(strlen(line) > 0)
           {
             if((cs->CD_Str = ConvertString(line, PoSrcCharset, CatDstCharset)) == NULL)
+            {
               ShowWarn(MSG_ERR_CONVERSION_FAILED, cs->ID_Str);
+              cs->CD_Str = AllocString("");
+            }
           }
           else
           {
-            cs->CD_Str = malloc(1);
-            cs->CD_Str[0] = '\0';
+            cs->CD_Str = AllocString("");
           }
 
           //printf("CD_Str: '%s' '%s'\n", cs->CD_Str, line);
@@ -626,8 +628,7 @@ int ScanPOFile(char *pofile, int verwarning)
           }
           else
           {
-            cs->CT_Str = malloc(1);
-            cs->CT_Str[0] = '\0';
+            cs->CT_Str = AllocString("");
           }
 
           cs->NotInCT = FALSE;
