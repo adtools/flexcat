@@ -95,7 +95,7 @@ int ScanCDFile(char *cdfile)
       {
         char *ptr;
 
-        line += 9;
+        SkipCommand(&line, 8);
         OverSpace(&line);
         Language = AllocString(line);
         if(LANGToLower)
@@ -109,14 +109,14 @@ int ScanCDFile(char *cdfile)
       }
       else if(Strnicmp(line, "version", 7) == 0)
       {
-        line += 8;
+        SkipCommand(&line, 7);
         OverSpace(&line);
         CatVersion = strtol(line, &line, 0);
         CheckExtra = TRUE;
       }
       else if(Strnicmp(line, "basename", 8) == 0)
       {
-        line += 9;
+        SkipCommand(&line, 8);
         OverSpace(&line);
         free(BaseName);
         BaseName = AllocString(line);
@@ -136,7 +136,7 @@ int ScanCDFile(char *cdfile)
       }
       else if(Strnicmp(line, "header", 6) == 0)
       {
-        line += 7;
+        SkipCommand(&line, 6);
         OverSpace(&line);
         free(HeaderName);
         HeaderName = AllocString(line);
@@ -145,9 +145,11 @@ int ScanCDFile(char *cdfile)
       }
       else if(Strnicmp(line, "lengthbytes", 11) == 0)
       {
-        line += 12;
+        SkipCommand(&line, 11);
         OverSpace(&line);
         lenbytes = atoi(line);
+        if(lenbytes < 0 || lenbytes > (int)sizeof(int32))
+          ShowError(MSG_ERR_NOLENGTHBYTES, (int)sizeof(int32));
         CheckExtra = FALSE;
       }
       else if(Strnicmp(line, "printf_check_off", 16) == 0)

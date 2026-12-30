@@ -38,6 +38,7 @@ enum StringTypes
   TYPE_OBERON,        /* Produce Oberon strings */
   TYPE_E,           /* Produce E strings. (Oops, thought
                    it allows only 32 bit integers? ;-) */
+  TYPE_PASCAL,        /* Produce Pascal strings */
   TYPE_NONE           /* Simple strings */
 };
 
@@ -94,6 +95,7 @@ int CalcRealLength(char *source)
          TYPE_ASSEMBLER  create Assembler strings
          TYPE_OBERON   create Oberon strings
          TYPE_E      create E strings
+         TYPE_PASCAL   create Pascal strings
          TYPE_NONE     create simple strings */
 
 void InitCatStringOutput(FILE *fp)
@@ -111,7 +113,9 @@ void InitCatStringOutput(FILE *fp)
       break;
 
     case TYPE_E:
+    case TYPE_PASCAL:
       putc('\'', fp);
+      // fall through
 
     case TYPE_ASSEMBLER:
     case TYPE_NONE:
@@ -137,6 +141,7 @@ void SeparateCatStringOutput(void)
       break;
 
     case TYPE_E:
+    case TYPE_PASCAL:
       if(!LongStrings)
       {
         fputs("\' +\n\t\'", OutputFile);
@@ -221,6 +226,13 @@ void WriteBinChar(int c)
       OutputMode = OutputMode_Bin;
       break;
 
+    case TYPE_PASCAL:
+      // leave the string, add the character code and start the string again
+      fprintf(OutputFile, "'#%d'", c & 0xff);
+      ++OutputLen;
+      OutputMode = OutputMode_Bin;
+      break;
+
     case TYPE_ASSEMBLER:
       switch(OutputMode)
       {
@@ -230,6 +242,7 @@ void WriteBinChar(int c)
 
         case OutputMode_Ascii:
           putc('\'', OutputFile);
+          // fall through
 
         case OutputMode_Bin:
           fprintf(OutputFile, ",$%02x", c & 0xff);
@@ -271,6 +284,7 @@ void WriteAsciiChar(int c)
       break;
 
     case TYPE_E:
+    case TYPE_PASCAL:
       switch(c)
       {
         case '\'':
@@ -332,6 +346,7 @@ void TerminateCatStringOutput(void)
       break;
 
     case TYPE_E:
+    case TYPE_PASCAL:
       putc('\'', OutputFile);
       break;
 
@@ -372,10 +387,12 @@ static void WriteString(FILE * fpout, char *str, int32 Len, int lenbytes, int al
   if(Len >= 0)
   {
     int i;
+    // the length must be big endian on every host
+    uint32 swapped_long = SwapLong((uint32)Len);
 
     for(i = lenbytes; i >= 1; i--)
     {
-      WriteBinChar((int)((char *)&Len)[sizeof(Len) - i]);
+      WriteBinChar((int)((char *)&swapped_long)[sizeof(swapped_long) - i]);
     }
 
   }
@@ -442,9 +459,10 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
   if(fpin == NULL)
   {
 #ifdef AMIGA
-    char sddir[80];
+    char sddir[MAXPATHLEN];
 
-    if(GetVar(FLEXCAT_SDDIR, sddir, 80, 0) != 0)
+    // GetVar() returns -1 if the variable doesn't exist
+    if(GetVar(FLEXCAT_SDDIR, sddir, sizeof(sddir), 0) > 0)
 #else
     char *sddir;
 
@@ -473,6 +491,9 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
     ShowError(MSG_ERR_NOSOURCE, SourceFile);
     return;
   }
+
+  // from here on all messages are about the source description
+  ScanFile = TemplateFile;
 
   if(!NoBufferedIO)
     setvbuf(fpin, NULL, _IOFBF, buffer_size);
@@ -530,6 +551,11 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
             OutputType = TYPE_E;
             ++currentline;
           }
+          else if(Strnicmp(currentline, "pascal", 6) == 0)
+          {
+            OutputType = TYPE_PASCAL;
+            currentline += 6;
+          }
           else if(Strnicmp(currentline, "none", 4) == 0)
           {
             OutputType = TYPE_NONE;
@@ -571,6 +597,10 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
 
             switch(c)
             {
+              case '\0':
+                ShowError(MSG_ERR_INCOMPLETECONTROL);
+                break;
+
               case 'b':
                 fputs(BaseName, fpout);
                 break;
@@ -584,7 +614,7 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
                 break;
 
               case 'l':
-                WriteString(fpout, Language, -1, cs->LenBytes, cs->POformat);
+                WriteString(fpout, Language, -1, 0, cs != NULL ? cs->POformat : FALSE);
                 break;
 
               case 'f':
@@ -594,6 +624,10 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
                   if((c = *currentline++) == 'v')
                   {
                     fputs(VERS, fpout);
+                  }
+                  else if(c == '\0')
+                  {
+                    ShowError(MSG_ERR_INCOMPLETECONTROL);
                   }
                   else
                   {
@@ -608,6 +642,9 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
               case 'o':
                 {
                   char *tempstr;
+
+                  if(*currentline == '\0')
+                    ShowError(MSG_ERR_INCOMPLETECONTROL);
 
                   tempstr = AllocFileName(SourceFile, *currentline++ - '0');
                   fputs(tempstr, fpout);
@@ -643,10 +680,22 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
                   while(c >= '0' && c <= '9')
                   {
                     len = (c - '0') + len * 10;
+                    if(len > 9999)
+                      ShowError(MSG_ERR_WIDTHTOOLARGE, len, 9999);
                     c = *currentline++;
                   }
 
-                  if(c == 'a')
+                  if(c == '\0')
+                    ShowError(MSG_ERR_INCOMPLETECONTROL);
+                  // the buffers below hold 10 bytes as hex digits
+                  if((c == 'a' || c == 't') && len > 10)
+                    ShowError(MSG_ERR_WIDTHTOOLARGE, len, 10);
+
+                  if(cs == NULL)
+                  {
+                    // no strings at all, nothing to write
+                  }
+                  else if(c == 'a')
                   {
                     int _len = len ? len : 4;
                     char *start;
@@ -750,7 +799,7 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
               /* !!!! FIXME !!!! */
               case 'z':
                 {
-                  int diff = (((CalcRealLength(cs->CD_Str) + 1) & 0xfffffe) - (CalcRealLength(cs->CD_Str)));
+                  int diff = cs == NULL ? 0 : (((CalcRealLength(cs->CD_Str) + 1) & 0xfffffe) - (CalcRealLength(cs->CD_Str)));
 
                   NeedRepeat = TRUE;
                   while(diff > 0)
@@ -763,9 +812,12 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
 
               default:
                 {
-                  int ch = *currentline++;
-
-                  putc(ch, fpout);
+                  if(*currentline != '\0')
+                    putc(*currentline++, fpout);
+                  else if(c == '%')
+                    putc(c, fpout);
+                  else
+                    ShowError(MSG_ERR_INCOMPLETECONTROL);
                 }
             }
           }
@@ -782,7 +834,7 @@ void CreateSourceFile(char *SourceFile, char *TemplateFile, char *CDFile)
     free(line);
   }
   fclose(fpin);
-  fclose(fpout);
+  CloseOutput(fpout, SourceFile);
 
 #ifdef AMIGA
   SetProtection(SourceFile, FILE_MASK);

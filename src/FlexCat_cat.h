@@ -170,5 +170,21 @@ extern struct FC_String FlexCat_Strings[];
 #define _MSG_ERR_ICONV_OPEN_FAILED 69
 #define MSG_ERR_NO_CAT_VERSION (FlexCat_Strings[70].Str)
 #define _MSG_ERR_NO_CAT_VERSION 70
+#define MSG_ERR_NOLIBRARY (FlexCat_Strings[71].Str)
+#define _MSG_ERR_NOLIBRARY 71
+#define MSG_ERR_SCANFAILED (FlexCat_Strings[72].Str)
+#define _MSG_ERR_SCANFAILED 72
+#define MSG_ERR_READ (FlexCat_Strings[73].Str)
+#define _MSG_ERR_READ 73
+#define MSG_ERR_WRITE (FlexCat_Strings[74].Str)
+#define _MSG_ERR_WRITE 74
+#define MSG_ERR_INCOMPLETECONTROL (FlexCat_Strings[75].Str)
+#define _MSG_ERR_INCOMPLETECONTROL 75
+#define MSG_ERR_WIDTHTOOLARGE (FlexCat_Strings[76].Str)
+#define _MSG_ERR_WIDTHTOOLARGE 76
+#define MSG_ERR_BADCTCHUNK (FlexCat_Strings[77].Str)
+#define _MSG_ERR_BADCTCHUNK 77
+#define MSG_ERR_MISSINGARGUMENT (FlexCat_Strings[78].Str)
+#define _MSG_ERR_MISSINGARGUMENT 78
 
 #endif

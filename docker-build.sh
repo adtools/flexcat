@@ -37,10 +37,9 @@ fi
 # A failed build mustn't leave an old executable that looks current
 rm -f "$OUTDIR/flexcat"
 
-# DEBUG= makes a release build. DEBUGSYM replaces -gstabs, which GCC 15 doesn't have.
-# No -j: the Makefile doesn't say that the objects need their directories first.
+# DEBUG= makes a release build
 CONTAINER=$(docker create -v "$VOLUME":/src -w /src "$IMAGE" \
-	make -C src OS=os4 DEBUG= DEBUGSYM=-g) || exit 1
+	make -C src OS=os4 DEBUG= -j8) || exit 1
 
 # tar keeps the modification times, so make can tell which files changed
 tar -cf - src | docker cp - "$CONTAINER":/src

@@ -957,7 +957,8 @@ The string ID. The difference between @samp{%na} and e.g. @samp{%nx} is that
 @samp{%na} produces string IDs @strong{parted} to single bytes. For
 example, @samp{%2a} in a source descriptor will produce @samp{\\x00\\0x20}.
 
-You may omit @samp{n}, in which case the ID will take exactly 4 bytes.
+You may omit @samp{n}, in which case the ID will take exactly 4 bytes. The
+maximum for @samp{%na} and @samp{%nt} is 10.
 
 @item %nt
 Length of the string. Please note that the result value is always @strong{even}.
@@ -1037,6 +1038,10 @@ characters are inserted as @samp{$XX}.
 Strings are preceded and followed by the single quote character (@samp{'}).
 A @samp{+} (plus) character concatenates strings which are split over
 separate lines. Binary characters are inserted like in C.
+
+@item Pascal
+Like string type E, but binary characters are inserted as character codes,
+e.g. @samp{'Hello'#10''}. See @file{FPCUnit.sd} for an example.
 @end table
 @end table
 

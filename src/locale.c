@@ -89,6 +89,14 @@ struct FC_String FlexCat_Strings[] =
    { "ERROR in iconv(): %s", 182 },
    { "ERROR in iconv_open(): %s", 183 },
    { "no catalog version information found, using version 0", 184 },
+   { "cannot open %s version %d or higher", 185 },
+   { "giving up because of the problems in '%s'", 186 },
+   { "error while reading '%s'", 187 },
+   { "error while writing '%s'", 188 },
+   { "unexpected end of line in a control sequence", 189 },
+   { "field width %d is too large, the maximum is %d", 190 },
+   { "chunk ID must be four characters long", 191 },
+   { "missing argument for '%s'", 192 },
    { NULL, 0 }
 };
 

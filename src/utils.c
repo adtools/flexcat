@@ -192,6 +192,10 @@ char *AddString(char *str, const char *astr)
 {
   char *ptr;
 
+  // there is no string yet if the conversion of its first part failed
+  if(str == NULL)
+    return AllocString(astr);
+
   if((ptr = malloc(strlen(str) + strlen(astr) + 1)) == NULL)
     MemError();
 
@@ -212,6 +216,10 @@ char *ConvertString(char *str, const char *from_charset, const char *to_charset)
   char *result = NULL;
   BOOL fromIsUTF8 = (Stricmp(from_charset, "UTF-8") == 0 || Stricmp(from_charset, "UTF8") == 0);
   BOOL toIsUTF8 = (Stricmp(to_charset, "UTF-8") == 0 || Stricmp(to_charset, "UTF8") == 0);
+
+  // codesets.library returns nothing for an empty string
+  if(*str == '\0')
+    return AllocString("");
 
   if(fromIsUTF8 == TRUE && toIsUTF8 == TRUE)
   {
@@ -304,9 +312,10 @@ char *ConvertString(char *str, const char *from_charset, const char *to_charset)
     size_t inleft = strlen(str);
     char *buf;
 
-    if((buf = malloc(inleft+1)) != NULL)
+    // one byte can become up to four when converting to UTF-8
+    if((buf = malloc(inleft*4+1)) != NULL)
     {
-      size_t outleft = inleft;
+      size_t outleft = inleft*4;
       char *outbuf = buf;
 
       if(iconv(ict, &str, &inleft, &outbuf, &outleft) != (size_t)-1)
@@ -417,11 +426,16 @@ char *ReadLine(FILE *fp, UNUSED int AllowComment)
   {
     if(Len + 10 > LineLen)
     {
-      NewLine = realloc(NewLine, LineLen + BUFSIZE);
+      if((NewLine = realloc(NewLine, LineLen + BUFSIZE)) == NULL)
+        MemError();
       LineLen += BUFSIZE;
     }
 
     c = getc(fp);
+
+    // don't mistake a read error or a directory for the end of the file
+    if(c == EOF && ferror(fp))
+      ShowErrorQuick(MSG_ERR_READ, ScanFile);
 
     if(FirstChar)
     {
@@ -510,6 +524,30 @@ void OverSpace(char **strptr)
 }
 
 ///
+/// SkipCommand
+
+/* Skips a command and the character following it, but never the end of the
+   line. */
+
+void SkipCommand(char **strptr, int len)
+{
+  *strptr += len;
+  if(**strptr != '\0')
+    (*strptr)++;
+}
+
+///
+/// CloseOutput
+
+/* Closes a written file and makes sure that everything really was written. */
+
+void CloseOutput(FILE *fp, const char *filename)
+{
+  if(ferror(fp) || fclose(fp) != 0)
+    ShowErrorQuick(MSG_ERR_WRITE, filename);
+}
+
+///
 /// Expunge
 
 void Expunge(void)
@@ -557,6 +595,14 @@ int ReadChar(char **strptr, char *dest)
       {
         case '\n':
           return(0);
+        break;
+
+        case '\0':
+          // a single backslash at the end of the string, don't read past the end
+          (*strptr)--;
+          *(dest++) = '\\';
+          *dest = '\\';
+          return(2);
         break;
 
         case 'b':
@@ -682,13 +728,14 @@ char *AllocFileName(char *filename, int howto)
 
   if(howto & 2)
   {
+    // move the name to the front, the caller has to free() this pointer
     if((ptr = strchr(tempstr, ':')) != NULL)
     {
-      tempstr = ptr + 1;
+      memmove(tempstr, ptr + 1, strlen(ptr + 1) + 1);
     }
     if((ptr = strrchr(tempstr, '/')) != NULL)
     {
-      tempstr = ptr + 1;
+      memmove(tempstr, ptr + 1, strlen(ptr + 1) + 1);
     }
   }
 

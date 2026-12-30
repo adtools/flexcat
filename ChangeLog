@@ -2,6 +2,99 @@
 FlexCat Open Source - Changelog
 -------------------------------
 
+2026-12-30 mritter0
+
+  This is about crashes and silent failures. Files generated from valid input
+  are identical to those of the previous version.
+
+  Crashes fixed:
+
+  * readprefs.h: prefs_sddir was declared as a pointer, but it is an array. On
+    all Amiga systems every source description which was not found in the
+    current directory (e.g. because of a typo) caused an access through a NULL
+    or random pointer instead of an error message. For the same reason the
+    SDDIR option in the FlexCat.prefs variable never worked. readprefs.c now
+    includes its own header to let the compiler find such mistakes.
+  * createcatsrc.c, createct.c: GetVar() returns -1 for a missing variable, but
+    this was treated as success for FLEXCAT_SDDIR and "language". Hence an
+    uninitialized buffer was used as directory or language name.
+  * createct.c: the language name was used after its buffer went out of scope.
+  * createct.c: the error message for a translation file which cannot be
+    created was missing the file name argument.
+  * utils.c: AllocFileName() returned a pointer into the middle of an
+    allocation if a path had to be removed (%f2, %f3, %o2, %o3). The caller's
+    free() crashed.
+  * createcatsrc.c, main.c: %b crashed if the description has no extension but
+    its directory has a dot. %a, %l, %t and %z crashed for descriptions without
+    any string. Incomplete control sequences at the end of a line and field
+    widths above 10 for %a and %t accessed memory beyond the buffers.
+  * utils.c: ReadChar() read past the end of strings ending with a single
+    backslash.
+  * scancd.c, scanpo.c: commands without an argument at the end of a line were
+    read past the end of the line.
+  * scancd.c: lengthbytes above 4 wrote random memory to the output. The
+    existing, but never used error message is shown now.
+  * scanct.c: chunk IDs with less than 4 characters were read past the end.
+  * scanpo.c: long project and catalog names overflowed a buffer. Strings which
+    cannot be converted to the destination charset caused a NULL pointer
+    access.
+  * main.c: long CODESET arguments overflowed a buffer. OLDMSGNEW without an
+    argument used a NULL pointer.
+  * readprefs.c: a full buffer was used without space for the added newline.
+
+  New error messages for silent failures:
+
+  * openlibs.c: FlexCat names the library which cannot be opened instead of
+    just exiting with return code 20. This closes #15.
+  * utils.c: read errors and directories are no longer treated as empty files.
+    CloseOutput() checks that all output files were written completely, e.g.
+    if the disk is full.
+  * main.c: tell which file made FlexCat give up, even if QUIET is set.
+  * createcatsrc.c: problems within a source description are reported with the
+    name of the source description instead of the name of the created file.
+  * showfuncs.c: long messages are no longer truncated to 255 characters.
+  * locale/FlexCat.pot: added the messages 185 to 192 at the end. The version
+    number of the catalog is unchanged, existing translations still work and
+    the new messages appear in English until they are translated.
+
+  Other fixes:
+
+  * main.c: accept OLDMSGNEW=<text> as described in the documentation. It was
+    taken for a source file before. "CATALOG revision<something>" is a file
+    name again.
+  * readprefs.c: VERSION and REVISION in FlexCat.prefs used the address of the
+    number instead of the number itself. The variable may be longer than 79
+    characters now.
+  * flexcat.h: raised MAX_NEW_STR_LEN from 25 to 128 for longer MSG_NEW and
+    OLDMSGNEW markers.
+  * scanct.c: "## name" was never recognized, which made "## rcsid" unusable.
+    It still is an unknown command after "## version".
+  * scanct.c: an identifier without a string at the end of the file erased the
+    translation of the previous string.
+  * createcat.c, createcatsrc.c: the length written for #lengthbytes was wrong
+    on little endian systems.
+  * utils.c: charset conversions to UTF-8 failed on non-Amiga systems if the
+    string became longer.
+  * scanct.h, scanpo.c: corrected the type of CodeSet.
+
+  Additions:
+
+  * createcatsrc.c, sd/FPCUnit.sd: new string type "pascal" and a source
+    description for Free Pascal. Contributed by Karoly Balogh (chainq). This
+    closes #11.
+  * Makefile, version.h: added support for macOS and clang, based on the work
+    of Cameron Armstrong (sacredbanana). This closes #12 and #14. Not tested on
+    a Mac yet.
+  * Makefile: create the directories before anything else, even with -j or for
+    single targets. Reported by mheyer32. This closes #13.
+  * Makefile: removed -gstabs, GCC 13 and later don't support it anymore.
+  * locale/hungarian.po: updated translation by Jeno Berda (big4billy). This
+    closes #16.
+  * flexcat.h, createcatsrc.c, swapfuncs.c: fixed the warnings of GCC 15.
+  * docker-build.sh: cross-compiles the AmigaOS4 version with Docker.
+  * tests/badinput.sh: checks that broken input leads to error messages.
+  * TODO: listed known problems which cannot be fixed in a compatible way.
+
 2019-02-13 Thore Böckelmann <tboeckel@gmx.de>
 
   * sd/RexCat.sd: fixed a CloseCatalog call at the wrong position. This closes

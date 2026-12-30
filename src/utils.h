@@ -33,6 +33,8 @@ int             gethex ( int c );
 int             getoctal ( int c );
 char           *ReadLine ( FILE * fp, int AllowComment );
 void            OverSpace ( char **strptr );
+void            SkipCommand ( char **strptr, int len );
+void            CloseOutput ( FILE *fp, const char *filename );
 void            Expunge ( void );
 int             ReadChar ( char **strptr, char *dest );
 char           *AllocFileName ( char *filename, int howto );
