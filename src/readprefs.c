@@ -102,7 +102,7 @@ char ReadPrefs(void)
   {
     if(GetVar(FLEXCAT_PREFS, prefs, 80, 0) != -1)
     {
-      prefs = realloc(prefs, strlen(prefs) + 1);
+      prefs = realloc(prefs, strlen(prefs) + 2); // room for the newline and the NUL
       strcat(prefs, "\n");
 
       if((rda = AllocDosObject(DOS_RDARGS, TAG_DONE)) != NULL)
