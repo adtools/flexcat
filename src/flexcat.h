@@ -95,9 +95,10 @@ int vasprintf(char **ptr, const char * format, va_list ap);
 
 #if defined(AMIGA)
  #if defined(__amigaos4__)
- #include <dos/obsolete.h>
+  #define FILE_MASK            EXDF_NO_EXECUTE
+ #else
+  #define FILE_MASK            FIBF_EXECUTE
  #endif
- #define FILE_MASK             FIBF_EXECUTE
  #define DEFAULT_FLEXCAT_SDDIR "PROGDIR:lib"
 #else
  #ifdef __MINGW32__
@@ -155,7 +156,7 @@ typedef uint16  RPTR;
  #define MAKE_ID(a,b,c,d)      ((ULONG) (a)<<24 | (ULONG) (b)<<16 | (ULONG) (c)<<8 | (ULONG) (d))
 #endif
 
-#define MAX_NEW_STR_LEN        25
+#define MAX_NEW_STR_LEN        128
 #define BUFSIZE                4096
 
 struct CDLine
