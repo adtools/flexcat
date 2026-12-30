@@ -3,5 +3,9 @@ src/.obj_*/
 src/bin_*/
 src/locale/*.catalog
 release/
-/*.lha
+*.lha
+*.7z
 /*.readme
+
+# Docker build output (docker-build.sh)
+/ChangedFiles/
